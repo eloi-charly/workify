@@ -1,1 +1,7 @@
 /target
+# Design exports stay local, but the README assets are versioned.
+/assets/*
+!/assets/logo.png
+!/assets/banner.svg
+!/assets/screenshots/
+!/assets/screenshots/*.svg

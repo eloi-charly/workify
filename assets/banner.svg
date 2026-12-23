@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="workify — CLI productivity and task management">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141a26"/>
+      <stop offset="1" stop-color="#1d283d"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="360" rx="24" fill="url(#bg)"/>
+  <circle cx="1080" cy="40" r="150" fill="#2dd4bf" opacity="0.07"/>
+  <circle cx="120" cy="340" r="130" fill="#38bdf8" opacity="0.06"/>
+
+  <!-- Wordmark -->
+  <text x="70" y="158" font-family="ui-monospace, Consolas, monospace" font-size="96" font-weight="700" fill="#e6edf7">workify</text>
+  <rect x="74" y="176" width="330" height="8" rx="4" fill="url(#accent)"/>
+  <text x="72" y="232" font-family="'Segoe UI', Arial, sans-serif" font-size="27" fill="#8e9ab5">A powerful and extensible CLI productivity</text>
+  <text x="72" y="268" font-family="'Segoe UI', Arial, sans-serif" font-size="27" fill="#8e9ab5">and task management tool for your terminal.</text>
+
+  <!-- Mini terminal mockup -->
+  <g font-family="ui-monospace, Consolas, monospace" font-size="17">
+    <rect x="650" y="58" width="490" height="244" rx="14" fill="#10151f" stroke="#4a5672" stroke-width="2"/>
+    <circle cx="682" cy="86" r="7" fill="#ff5f57"/>
+    <circle cx="706" cy="86" r="7" fill="#febc2e"/>
+    <circle cx="730" cy="86" r="7" fill="#28c840"/>
+    <text x="756" y="92" fill="#8e9ab5" font-size="15">workify — ui</text>
+    <line x1="650" y1="106" x2="1140" y2="106" stroke="#4a5672" stroke-width="2"/>
+    <text x="678" y="140" fill="#7fd1b9">[▶]</text>
+    <text x="732" y="140" fill="#dbe2f1">Ownership and references</text>
+    <text x="1038" y="140" fill="#ff8f87">▲</text>
+    <text x="678" y="176" fill="#dbe2f1">[ ]</text>
+    <text x="732" y="176" fill="#dbe2f1">Learn basic Rust syntax</text>
+    <text x="1038" y="176" fill="#dbe2f1">▲</text>
+    <text x="678" y="212" fill="#dbe2f1">[ ]</text>
+    <text x="732" y="212" fill="#dbe2f1">Master structs and enums</text>
+    <text x="1038" y="212" fill="#dbe2f1">■</text>
+    <text x="678" y="248" fill="#8e9ab5">[x]</text>
+    <text x="732" y="248" fill="#8e9ab5">Install Rust and Cargo</text>
+    <text x="1038" y="248" fill="#8e9ab5">■</text>
+    <text x="678" y="284" fill="#8e9ab5">s</text>
+    <text x="732" y="284" fill="#7fd1b9">00:42:17</text>
+    <text x="850" y="284" fill="#8e9ab5">focus timer</text>
+  </g>
+</svg>
