@@ -43,6 +43,25 @@ Built in Rust, workify is fast to start, safe to script, and pleasant to use int
 
 ## Installation
 
+### Install with Scoop (Windows)
+
+The easiest way on Windows is [Scoop](https://scoop.sh) — no Rust toolchain needed. If Scoop is not installed yet, run this once from a regular (non-admin) PowerShell, then reopen the terminal:
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
+```
+
+Then add the bucket (only once per machine) and install workify:
+
+```powershell
+scoop bucket add eloi-charly https://github.com/eloi-charly/workify
+scoop install eloi-charly/workify
+workify --version
+```
+
+Update later with `scoop update workify`, remove with `scoop uninstall workify`.
+
 ### Prerequisites
 
 You need [Rust](https://www.rust-lang.org/tools/install) (which provides `cargo`). On every platform, install it with rustup:
