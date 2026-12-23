@@ -17,6 +17,18 @@ pub struct NewTask {
     pub due: Option<NaiveDate>,
 }
 
+/// Fields to change when editing a task; `None` means "leave unchanged".
+#[derive(Debug, Default)]
+pub struct TaskUpdate {
+    pub title: Option<String>,
+    pub priority: Option<Priority>,
+    /// `Some(None)` clears the due date, `Some(Some(date))` sets it.
+    pub due: Option<Option<NaiveDate>>,
+    pub project_id: Option<u32>,
+    /// Tags to add.
+    pub tags: Vec<String>,
+}
+
 /// Create a task and return its id.
 pub fn add_task(data: &mut Data, new: NewTask) -> Result<u32, WorkifyError> {
     let title = new.title.trim().to_string();
@@ -60,6 +72,49 @@ pub fn get_task(data: &Data, id: u32) -> Result<&Task, WorkifyError> {
         .ok_or(WorkifyError::TaskNotFound(id))
 }
 
+/// Apply a partial update to a task.
+pub fn update_task(data: &mut Data, id: u32, update: TaskUpdate) -> Result<(), WorkifyError> {
+    let task = data
+        .tasks
+        .iter_mut()
+        .find(|task| task.id == id)
+        .ok_or(WorkifyError::TaskNotFound(id))?;
+
+    if let Some(title) = update.title {
+        let title = title.trim();
+        if title.is_empty() {
+            return Err(WorkifyError::EmptyTitle);
+        }
+        task.title = title.to_string();
+    }
+    if let Some(priority) = update.priority {
+        task.priority = priority;
+    }
+    if let Some(due) = update.due {
+        task.due = due;
+    }
+    if let Some(project_id) = update.project_id {
+        task.project_id = Some(project_id);
+    }
+    task.tags.extend(normalize_tags(update.tags));
+    task.tags.sort();
+    task.tags.dedup();
+
+    Ok(())
+}
+
+/// Mark a task as in progress.
+pub fn start_task(data: &mut Data, id: u32) -> Result<(), WorkifyError> {
+    let task = data
+        .tasks
+        .iter_mut()
+        .find(|task| task.id == id)
+        .ok_or(WorkifyError::TaskNotFound(id))?;
+    task.status = Status::Doing;
+    task.completed_at = None;
+    Ok(())
+}
+
 /// Mark a task as done.
 pub fn complete_task(data: &mut Data, id: u32) -> Result<(), WorkifyError> {
     let task = data
@@ -71,6 +126,18 @@ pub fn complete_task(data: &mut Data, id: u32) -> Result<(), WorkifyError> {
         task.status = Status::Done;
         task.completed_at = Some(Utc::now());
     }
+    Ok(())
+}
+
+/// Move a task back to todo.
+pub fn reopen_task(data: &mut Data, id: u32) -> Result<(), WorkifyError> {
+    let task = data
+        .tasks
+        .iter_mut()
+        .find(|task| task.id == id)
+        .ok_or(WorkifyError::TaskNotFound(id))?;
+    task.status = Status::Todo;
+    task.completed_at = None;
     Ok(())
 }
 
@@ -498,5 +565,84 @@ mod tests {
             .collect();
 
         assert_eq!(ids, vec![newest, middle, oldest]);
+    }
+
+    #[test]
+    fn update_task_changes_fields() {
+        let mut data = Data::new();
+        let id = add_task(&mut data, new_task("Draft")).unwrap();
+
+        update_task(
+            &mut data,
+            id,
+            TaskUpdate {
+                title: Some("Final".to_string()),
+                priority: Some(Priority::High),
+                due: Some(Some(NaiveDate::from_ymd_opt(2026, 1, 15).unwrap())),
+                project_id: None,
+                tags: vec!["Rust".to_string()],
+            },
+        )
+        .unwrap();
+
+        let task = &data.tasks[0];
+        assert_eq!(task.title, "Final");
+        assert_eq!(task.priority, Priority::High);
+        assert_eq!(task.due, NaiveDate::from_ymd_opt(2026, 1, 15));
+        assert_eq!(task.tags, vec!["rust".to_string()]);
+    }
+
+    #[test]
+    fn update_task_can_clear_due_date() {
+        let mut data = Data::new();
+        let task = NewTask {
+            due: Some(NaiveDate::from_ymd_opt(2026, 1, 15).unwrap()),
+            ..new_task("Scheduled")
+        };
+        let id = add_task(&mut data, task).unwrap();
+
+        update_task(
+            &mut data,
+            id,
+            TaskUpdate {
+                due: Some(None),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+
+        assert_eq!(data.tasks[0].due, None);
+    }
+
+    #[test]
+    fn update_task_rejects_empty_title() {
+        let mut data = Data::new();
+        let id = add_task(&mut data, new_task("Kept")).unwrap();
+
+        let result = update_task(
+            &mut data,
+            id,
+            TaskUpdate {
+                title: Some("   ".to_string()),
+                ..Default::default()
+            },
+        );
+
+        assert!(matches!(result, Err(WorkifyError::EmptyTitle)));
+        assert_eq!(data.tasks[0].title, "Kept");
+    }
+
+    #[test]
+    fn start_and_reopen_transition_status() {
+        let mut data = Data::new();
+        let id = add_task(&mut data, new_task("Move me")).unwrap();
+
+        start_task(&mut data, id).unwrap();
+        assert_eq!(data.tasks[0].status, Status::Doing);
+
+        complete_task(&mut data, id).unwrap();
+        reopen_task(&mut data, id).unwrap();
+        assert_eq!(data.tasks[0].status, Status::Todo);
+        assert_eq!(data.tasks[0].completed_at, None);
     }
 }

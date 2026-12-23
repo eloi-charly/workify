@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "next_task_id": 3,
+  "next_project_id": 1,
+  "projects": [],
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Learn Rust langauage",
+      "description": null,
+      "status": "done",
+      "priority": "medium",
+      "due": null,
+      "tags": [],
+      "project_id": null,
+      "created_at": "2026-12-23T08:24:43.519215400Z",
+      "completed_at": "2026-12-23T08:25:32.266562500Z"
+    },
+    {
+      "id": 2,
+      "title": "Add tui in this project",
+      "description": null,
+      "status": "todo",
+      "priority": "medium",
+      "due": null,
+      "tags": [],
+      "project_id": null,
+      "created_at": "2026-12-23T08:25:18.966377500Z",
+      "completed_at": null
+    }
+  ]
+}

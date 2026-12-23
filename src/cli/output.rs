@@ -1,8 +1,10 @@
 //! Rendering: tables, colors and JSON output.
 
 use chrono::{DateTime, NaiveDate, Utc};
+use serde::Serialize;
 
 use crate::domain::{Data, Priority, Project, Status, Task};
+use crate::error::WorkifyError;
 
 /// Print a summary table of tasks.
 pub fn print_tasks(tasks: &[&Task]) {
@@ -104,4 +106,10 @@ fn timestamp_label(timestamp: Option<DateTime<Utc>>) -> String {
     timestamp
         .map(|value| value.format("%Y-%m-%d %H:%M:%S UTC").to_string())
         .unwrap_or_else(|| "-".to_string())
+}
+
+/// Print any serializable value as pretty JSON.
+pub fn print_json<T: Serialize>(value: &T) -> Result<(), WorkifyError> {
+    println!("{}", serde_json::to_string_pretty(value)?);
+    Ok(())
 }

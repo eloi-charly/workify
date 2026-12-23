@@ -37,8 +37,8 @@ fn run(cli: Cli) -> Result<(), WorkifyError> {
         no_color,
         command,
     } = cli;
-    // --json and --no-color arrive in M3/M4.
-    let _ = (json, no_color);
+    // --no-color arrives in M4.
+    let _ = no_color;
 
     let repo = JsonRepository::new(infra::resolve_data_file(data_file)?);
 
@@ -88,11 +88,21 @@ fn run(cli: Cli) -> Result<(), WorkifyError> {
                 sort: sort.map(Into::into),
             };
             let data = repo.load()?;
-            output::print_tasks(&service::list_tasks(&data, &options)?);
+            let tasks = service::list_tasks(&data, &options)?;
+            if json {
+                output::print_json(&tasks)?;
+            } else {
+                output::print_tasks(&tasks);
+            }
         }
         Command::Show { id } => {
             let data = repo.load()?;
-            output::print_task(&data, service::get_task(&data, id)?);
+            let task = service::get_task(&data, id)?;
+            if json {
+                output::print_json(task)?;
+            } else {
+                output::print_task(&data, task);
+            }
         }
         Command::Done { ids } => {
             let completed = with_data(&repo, |data| {
@@ -127,17 +137,67 @@ fn run(cli: Cli) -> Result<(), WorkifyError> {
             }
             ProjectCommand::List => {
                 let data = repo.load()?;
-                output::print_projects(&data.projects);
+                if json {
+                    output::print_json(&data.projects)?;
+                } else {
+                    output::print_projects(&data.projects);
+                }
             }
             ProjectCommand::Rm { name } => {
                 let unassigned = with_data(&repo, |data| service::remove_project(data, &name))?;
                 println!("Removed project '{name}' ({unassigned} task(s) unassigned)");
             }
         },
-        Command::Edit { .. } => not_implemented("edit"),
-        Command::Start { .. } => not_implemented("start"),
-        Command::Reopen { .. } => not_implemented("reopen"),
-        Command::Ui => not_implemented("ui"),
+        Command::Edit {
+            id,
+            title,
+            priority,
+            due,
+            project,
+            tag,
+        } => {
+            let due = match due {
+                Some(value) if value.trim().is_empty() => Some(None),
+                Some(value) => Some(Some(parse_due(&value)?)),
+                None => None,
+            };
+            with_data(&repo, |data| {
+                let project_id = project
+                    .as_deref()
+                    .map(|name| service::project_id_by_name(data, name))
+                    .transpose()?;
+                service::update_task(
+                    data,
+                    id,
+                    service::TaskUpdate {
+                        title,
+                        priority: priority.map(Into::into),
+                        due,
+                        project_id,
+                        tags: tag,
+                    },
+                )
+            })?;
+            println!("Updated task #{id}");
+        }
+        Command::Start { id } => {
+            with_data(&repo, |data| service::start_task(data, id))?;
+            println!("Started task #{id}");
+        }
+        Command::Reopen { ids } => {
+            let reopened = with_data(&repo, |data| {
+                let mut reopened = Vec::new();
+                for &id in &ids {
+                    service::reopen_task(data, id)?;
+                    reopened.push(id);
+                }
+                Ok(reopened)
+            })?;
+            for id in reopened {
+                println!("Reopened task #{id}");
+            }
+        }
+        Command::Ui => tui::run(repo)?,
     }
 
     Ok(())
@@ -180,10 +240,6 @@ fn parse_due(input: &str) -> Result<NaiveDate, WorkifyError> {
     }
 
     NaiveDate::parse_from_str(&input, "%Y-%m-%d").map_err(|_| invalid())
-}
-
-fn not_implemented(name: &str) {
-    println!("`{name}` is not implemented yet");
 }
 
 #[cfg(test)]
