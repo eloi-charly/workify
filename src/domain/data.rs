@@ -1,3 +1,4 @@
+use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::{Project, Task};
@@ -15,6 +16,12 @@ pub struct Data {
     pub projects: Vec<Project>,
     #[serde(default)]
     pub tasks: Vec<Task>,
+    /// Day the daily focus counter belongs to.
+    #[serde(default)]
+    pub focus_date: Option<NaiveDate>,
+    /// Focused seconds recorded on `focus_date`.
+    #[serde(default)]
+    pub focus_seconds_today: u64,
 }
 
 impl Default for Data {
@@ -25,6 +32,8 @@ impl Default for Data {
             next_project_id: 1,
             projects: Vec::new(),
             tasks: Vec::new(),
+            focus_date: None,
+            focus_seconds_today: 0,
         }
     }
 }
@@ -68,6 +77,7 @@ mod tests {
             project_id: None,
             created_at: DateTime::from_timestamp(1_500_000_000, 0).unwrap(),
             completed_at: None,
+            tracked_seconds: 0,
         }
     }
 

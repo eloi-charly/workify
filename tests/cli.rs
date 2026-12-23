@@ -121,3 +121,77 @@ fn add_with_project_requires_existing_project() {
         .assert()
         .success();
 }
+
+#[test]
+fn edit_updates_task_fields() {
+    let dir = TempDir::new().unwrap();
+    workify(&dir).args(["add", "Draft"]).assert().success();
+
+    workify(&dir)
+        .args([
+            "edit",
+            "1",
+            "--title",
+            "Final",
+            "--priority",
+            "high",
+            "--due",
+            "2026-01-15",
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Updated task #1"));
+
+    workify(&dir)
+        .args(["show", "1"])
+        .assert()
+        .success()
+        .stdout(
+            predicate::str::contains("Final")
+                .and(predicate::str::contains("high"))
+                .and(predicate::str::contains("2026-01-15")),
+        );
+}
+
+#[test]
+fn start_and_reopen_cycle() {
+    let dir = TempDir::new().unwrap();
+    workify(&dir).args(["add", "Work"]).assert().success();
+
+    workify(&dir)
+        .args(["start", "1"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Started task #1"));
+    workify(&dir)
+        .args(["show", "1"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Status:      doing"));
+
+    workify(&dir).args(["done", "1"]).assert().success();
+    workify(&dir)
+        .args(["reopen", "1"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Reopened task #1"));
+    workify(&dir)
+        .args(["show", "1"])
+        .assert()
+        .success()
+        .stdout(
+            predicate::str::contains("Status:      todo")
+                .and(predicate::str::contains("Completed:   -")),
+        );
+}
+
+#[test]
+fn list_json_outputs_valid_json() {
+    let dir = TempDir::new().unwrap();
+    workify(&dir).args(["add", "Json me"]).assert().success();
+
+    let assert = workify(&dir).args(["list", "--json"]).assert().success();
+    let value: serde_json::Value = serde_json::from_slice(&assert.get_output().stdout).unwrap();
+
+    assert_eq!(value[0]["title"], "Json me");
+}
