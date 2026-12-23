@@ -1,0 +1,25 @@
+{
+    "version": "0.1.0",
+    "description": "Organize tasks, projects and focus time, right from your terminal",
+    "homepage": "https://github.com/eloi-charly/workify",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/eloi-charly/workify/releases/download/v0.1.0/workify-0.1.0-x86_64-pc-windows-msvc.zip",
+            "hash": "3350fd40796d9e5a7f817a755db2a2bef3518d9be533ca4094f1801ba1eb376c"
+        }
+    },
+    "bin": "workify.exe",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/eloi-charly/workify/releases/download/v$version/workify-$version-x86_64-pc-windows-msvc.zip"
+            }
+        },
+        "hash": {
+            "url": "https://github.com/eloi-charly/workify/releases/download/v$version/SHA256SUMS.txt",
+            "find": "([0-9a-f]{64})\\s+workify-.*-x86_64-pc-windows-msvc\\.zip"
+        }
+    }
+}
