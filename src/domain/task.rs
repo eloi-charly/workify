@@ -21,4 +21,7 @@ pub struct Task {
     pub created_at: DateTime<Utc>,
     #[serde(default)]
     pub completed_at: Option<DateTime<Utc>>,
+    /// Total focused seconds recorded for this task.
+    #[serde(default)]
+    pub tracked_seconds: u64,
 }

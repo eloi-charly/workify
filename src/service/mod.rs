@@ -48,6 +48,7 @@ pub fn add_task(data: &mut Data, new: NewTask) -> Result<u32, WorkifyError> {
         project_id: new.project_id,
         created_at: Utc::now(),
         completed_at: None,
+        tracked_seconds: 0,
     });
     Ok(id)
 }
@@ -138,6 +139,37 @@ pub fn reopen_task(data: &mut Data, id: u32) -> Result<(), WorkifyError> {
         .ok_or(WorkifyError::TaskNotFound(id))?;
     task.status = Status::Todo;
     task.completed_at = None;
+    Ok(())
+}
+
+/// Focused seconds recorded on `day` (0 when the counter belongs to another day).
+pub fn focus_seconds_on(data: &Data, day: NaiveDate) -> u64 {
+    if data.focus_date == Some(day) {
+        data.focus_seconds_today
+    } else {
+        0
+    }
+}
+
+/// Add elapsed focus time to a task and to the daily counter of `day`.
+pub fn record_tracked_time(
+    data: &mut Data,
+    task_id: u32,
+    elapsed_seconds: u64,
+    day: NaiveDate,
+) -> Result<(), WorkifyError> {
+    let task = data
+        .tasks
+        .iter_mut()
+        .find(|task| task.id == task_id)
+        .ok_or(WorkifyError::TaskNotFound(task_id))?;
+    task.tracked_seconds = task.tracked_seconds.saturating_add(elapsed_seconds);
+
+    if data.focus_date != Some(day) {
+        data.focus_date = Some(day);
+        data.focus_seconds_today = 0;
+    }
+    data.focus_seconds_today = data.focus_seconds_today.saturating_add(elapsed_seconds);
     Ok(())
 }
 
@@ -644,5 +676,32 @@ mod tests {
         reopen_task(&mut data, id).unwrap();
         assert_eq!(data.tasks[0].status, Status::Todo);
         assert_eq!(data.tasks[0].completed_at, None);
+    }
+
+    #[test]
+    fn record_tracked_time_updates_task_and_daily_counter() {
+        let mut data = Data::new();
+        let id = add_task(&mut data, new_task("Timed")).unwrap();
+        let day = NaiveDate::from_ymd_opt(2026, 12, 23).unwrap();
+
+        record_tracked_time(&mut data, id, 150, day).unwrap();
+
+        assert_eq!(data.tasks[0].tracked_seconds, 150);
+        assert_eq!(focus_seconds_on(&data, day), 150);
+    }
+
+    #[test]
+    fn record_tracked_time_resets_daily_counter_on_new_day() {
+        let mut data = Data::new();
+        let id = add_task(&mut data, new_task("Timed")).unwrap();
+        let day1 = NaiveDate::from_ymd_opt(2026, 12, 23).unwrap();
+        let day2 = NaiveDate::from_ymd_opt(2026, 12, 24).unwrap();
+
+        record_tracked_time(&mut data, id, 100, day1).unwrap();
+        record_tracked_time(&mut data, id, 30, day2).unwrap();
+
+        assert_eq!(data.tasks[0].tracked_seconds, 130);
+        assert_eq!(focus_seconds_on(&data, day1), 0);
+        assert_eq!(focus_seconds_on(&data, day2), 30);
     }
 }

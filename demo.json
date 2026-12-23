@@ -1,32 +1,23 @@
 {
   "version": 1,
-  "next_task_id": 3,
+  "next_task_id": 4,
   "next_project_id": 1,
   "projects": [],
   "tasks": [
     {
-      "id": 1,
-      "title": "Learn Rust langauage",
-      "description": null,
-      "status": "done",
-      "priority": "medium",
-      "due": null,
-      "tags": [],
-      "project_id": null,
-      "created_at": "2026-12-23T08:24:43.519215400Z",
-      "completed_at": "2026-12-23T08:25:32.266562500Z"
-    },
-    {
-      "id": 2,
-      "title": "Add tui in this project",
+      "id": 3,
+      "title": "Apprendre IA",
       "description": null,
       "status": "todo",
       "priority": "medium",
       "due": null,
       "tags": [],
       "project_id": null,
-      "created_at": "2026-12-23T08:25:18.966377500Z",
-      "completed_at": null
+      "created_at": "2026-12-23T08:39:58.501117100Z",
+      "completed_at": null,
+      "tracked_seconds": 0
     }
-  ]
+  ],
+  "focus_date": null,
+  "focus_seconds_today": 0
 }
