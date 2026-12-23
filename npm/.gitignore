@@ -1,0 +1,4 @@
+node_modules/
+bin/workify
+bin/workify.exe
+*.tgz
