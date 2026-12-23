@@ -1,0 +1,26 @@
+{
+  "name": "@eloi-charly/workify",
+  "version": "0.1.0",
+  "description": "Organize tasks, projects and focus time, right from your terminal",
+  "license": "MIT",
+  "homepage": "https://github.com/eloi-charly/workify",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eloi-charly/workify.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "workify": "bin/workify.js"
+  },
+  "files": [
+    "bin/workify.js"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4"
+  }
+}
